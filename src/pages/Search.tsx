@@ -13,6 +13,8 @@ import UserAvatar from "../components/UserAvatar";
 import PostCard from "../components/PostCard";
 import api from "../services/api";
 
+const avatar1 = undefined;
+
 export default function Search() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
@@ -20,10 +22,12 @@ export default function Search() {
   const [users, setUsers] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [followingIds, setFollowingIds] = useState<string[]>([]);
 
   const currentUserId = localStorage.getItem("user_id");
+  const currentUserName = localStorage.getItem("user_name") || "Você";
+
+  const currentUser = { name: currentUserName, avatar: avatar1 };
 
   useEffect(() => {
     loadData();
@@ -32,15 +36,35 @@ export default function Search() {
   async function loadData() {
     try {
       const postsRes = await api.get("/activities");
-      const formattedPosts = postsRes.data.map((post: any) => ({
-        ...post,
-        content: post.description || post.title,
-        timestamp: post.creationDate ? new Date(post.creationDate) : new Date(),
-        author: { name: post.author?.name || "Usuário", avatar: undefined },
-        mediaUrl: post.mediaUrl,
-        commentsCount: post.comments?.length || 0,
-        likesCount: post.incentives?.length || 0,
-      }));
+
+      const formattedPosts = postsRes.data.map((post: any) => {
+        let dataPost = new Date();
+        const dataVindaDoBanco = post.creationDate || post.created_at;
+        if (dataVindaDoBanco) {
+          let dateString = dataVindaDoBanco;
+          if (typeof dateString === "string" && !dateString.endsWith("Z")) {
+            dateString += "Z";
+          }
+          const parsedDate = new Date(dateString);
+          if (!isNaN(parsedDate.getTime())) {
+            dataPost = parsedDate;
+          }
+        }
+
+        return {
+          ...post,
+          content: post.description || post.title,
+          timestamp: dataPost,
+          author: {
+            id: post.author?.id,
+            name: post.author?.name || "Usuário",
+            avatar: undefined,
+          },
+          mediaUrl: post.mediaUrl,
+          commentsCount: post.comments?.length || 0,
+          likesCount: post.incentives?.length || 0,
+        };
+      });
       setPosts(formattedPosts);
 
       try {
@@ -83,17 +107,15 @@ export default function Search() {
   const handleFollow = async (userId: string) => {
     try {
       await api.post("/connections", { user2: userId });
-
       setFollowingIds((prev) => [...prev, userId]);
     } catch (error) {
       console.error(error);
-      alert("Erro ao seguir. Talvez você já siga este usuário.");
+      alert("Erro ao seguir.");
     }
   };
 
   const FollowButton = ({ userId }: { userId: string }) => {
     if (userId === currentUserId) return null;
-
     const isFollowing = followingIds.includes(userId);
 
     if (isFollowing) {
@@ -107,7 +129,6 @@ export default function Search() {
         </Button>
       );
     }
-
     return (
       <Button size="sm" onClick={() => handleFollow(userId)}>
         Seguir
@@ -175,7 +196,14 @@ export default function Search() {
                 <div className="space-y-3">
                   <h3 className="font-semibold text-foreground">Posts</h3>
                   {filteredPosts.slice(0, 3).map((post) => (
-                    <PostCard key={post.id} {...post} />
+                    <PostCard
+                      key={post.id}
+                      {...post}
+                      currentUser={currentUser}
+                      initialIsFollowing={
+                        post.author.id && followingIds.includes(post.author.id)
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -209,7 +237,14 @@ export default function Search() {
 
             <TabsContent value="posts" className="space-y-6 mt-6">
               {filteredPosts.map((post) => (
-                <PostCard key={post.id} {...post} />
+                <PostCard
+                  key={post.id}
+                  {...post}
+                  currentUser={currentUser}
+                  initialIsFollowing={
+                    post.author.id && followingIds.includes(post.author.id)
+                  }
+                />
               ))}
             </TabsContent>
           </Tabs>

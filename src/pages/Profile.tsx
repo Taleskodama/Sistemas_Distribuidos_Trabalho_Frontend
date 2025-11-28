@@ -55,6 +55,7 @@ export default function Profile() {
               dataPost = parsedDate;
             }
           }
+
           return {
             ...post,
             content: post.description || post.title,
@@ -62,7 +63,12 @@ export default function Profile() {
             mediaUrl: post.mediaUrl,
             commentsCount: post.comments?.length || 0,
             likesCount: post.incentives?.length || 0,
-            author: { name: userRes.data.name, avatar: avatar1 },
+
+            author: {
+              id: userId,
+              name: userRes.data.name,
+              avatar: avatar1,
+            },
           };
         });
 

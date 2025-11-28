@@ -41,6 +41,7 @@ interface PostCardProps {
   onSave?: (id: string) => void;
   onShare?: (id: string) => void;
   onDelete?: () => void;
+  onRefresh?: () => void;
 }
 
 export default function PostCard({
@@ -62,6 +63,7 @@ export default function PostCard({
   onSave,
   onShare,
   onDelete,
+  onRefresh,
 }: PostCardProps) {
   const [liked, setLiked] = useState(isLiked);
   const [saved, setSaved] = useState(isSaved);
@@ -106,6 +108,20 @@ export default function PostCard({
     setLiked(!liked);
     setLikes(liked ? likes - 1 : likes + 1);
     onLike?.(id);
+  };
+
+  const handleComment = () => {
+    setShowComments(!showComments);
+    onComment?.(id);
+  };
+
+  const handleSave = () => {
+    setSaved(!saved);
+    onSave?.(id);
+  };
+
+  const handleShare = () => {
+    onShare?.(id);
   };
 
   return (
@@ -212,6 +228,7 @@ export default function PostCard({
             <Button
               variant="ghost"
               size="sm"
+              onClick={handleShare}
               className="gap-2"
               data-testid={`button-share-${id}`}
             >
@@ -223,6 +240,7 @@ export default function PostCard({
         <Button
           variant="ghost"
           size="sm"
+          onClick={handleSave}
           className={saved ? "text-primary" : ""}
           data-testid={`button-save-${id}`}
         >
@@ -231,7 +249,11 @@ export default function PostCard({
       </div>
 
       {showComments && (
-        <CommentsSection postId={id} currentUser={currentUser} />
+        <CommentsSection
+          postId={id}
+          currentUser={currentUser}
+          onCommentSuccess={onRefresh}
+        />
       )}
     </Card>
   );

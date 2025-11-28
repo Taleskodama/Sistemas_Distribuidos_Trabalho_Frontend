@@ -24,11 +24,13 @@ interface CommentsSectionProps {
     name: string;
     avatar?: string;
   };
+  onCommentSuccess?: () => void;
 }
 
 export default function CommentsSection({
   postId,
   currentUser,
+  onCommentSuccess,
 }: CommentsSectionProps) {
   const [newComment, setNewComment] = useState("");
   const [comments, setComments] = useState<Comment[]>([]);
@@ -61,6 +63,8 @@ export default function CommentsSection({
 
       setNewComment("");
       loadComments();
+
+      if (onCommentSuccess) onCommentSuccess();
     } catch (error) {
       console.error("Erro ao enviar comentário:", error);
     }

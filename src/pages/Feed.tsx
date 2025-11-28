@@ -167,6 +167,7 @@ export default function Feed() {
                   post.author.id && followingIds.includes(post.author.id)
                 }
                 onDelete={loadPosts}
+                onRefresh={loadPosts}
               />
             ))
           )}
