@@ -40,7 +40,7 @@ interface PostCardProps {
   onComment?: (id: string) => void;
   onSave?: (id: string) => void;
   onShare?: (id: string) => void;
-  onDelete?: () => void; // Função para recarregar o feed ao deletar
+  onDelete?: () => void;
 }
 
 export default function PostCard({
@@ -69,11 +69,9 @@ export default function PostCard({
   const [showComments, setShowComments] = useState(false);
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
 
-  // Verifica se o post é MEU para mostrar a lixeira
   const currentUserId = localStorage.getItem("user_id");
   const isMyPost = author.id === currentUserId;
 
-  // Atualiza estado se a prop mudar
   useEffect(() => {
     setIsFollowing(initialIsFollowing);
   }, [initialIsFollowing]);
@@ -82,7 +80,6 @@ export default function PostCard({
     ? new Date()
     : new Date(timestamp);
 
-  // --- SEGUIR ---
   const handleFollowUser = async () => {
     if (!author.id) return;
     try {
@@ -93,12 +90,11 @@ export default function PostCard({
     }
   };
 
-  // --- DELETAR ---
   const handleDelete = async () => {
     if (confirm("Tem certeza que deseja excluir este post?")) {
       try {
         await api.delete(`/activities/${id}`);
-        if (onDelete) onDelete(); // Recarrega o feed
+        if (onDelete) onDelete();
       } catch (error) {
         console.error("Erro ao deletar", error);
         alert("Erro ao excluir post.");
@@ -118,7 +114,6 @@ export default function PostCard({
         <UserAvatar src={author.avatar} name={author.name} />
         <div className="flex-1">
           <div className="flex items-center justify-between">
-            {/* Lado Esquerdo: Nome + Botão Seguir */}
             <div className="flex items-center gap-2">
               <div
                 className="font-semibold text-foreground"
@@ -127,7 +122,6 @@ export default function PostCard({
                 {author.name}
               </div>
 
-              {/* Botão Seguir (Só se não for eu mesmo) */}
               {!isMyPost &&
                 (isFollowing ? (
                   <span className="text-xs font-medium text-green-600 flex items-center gap-1">
@@ -143,7 +137,6 @@ export default function PostCard({
                 ))}
             </div>
 
-            {/* Lado Direito: Botão Deletar (Só se for meu post) */}
             {isMyPost && (
               <Button
                 variant="ghost"
@@ -173,7 +166,6 @@ export default function PostCard({
         {content}
       </div>
 
-      {/* Imagem do Post */}
       {mediaUrl && (
         <div className="mb-4 rounded-lg overflow-hidden max-h-[500px]">
           {mediaType === "video" ? (
@@ -214,7 +206,6 @@ export default function PostCard({
             data-testid={`button-comment-${id}`}
           >
             <MessageCircle className="h-5 w-5" />
-            {/* Contagem de Comentários */}
             <span data-testid={`text-comments-${id}`}>{commentsCount}</span>
           </Button>
           {sharesCount > 0 && (

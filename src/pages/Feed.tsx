@@ -45,16 +45,29 @@ export default function Feed() {
         const dataVindaDoBanco = post.creationDate || post.created_at;
 
         if (dataVindaDoBanco) {
-          const dbDate = new Date(dataVindaDoBanco);
-          if (!isNaN(dbDate.getTime())) {
-            dataPost = new Date(dbDate.getTime() - 3 * 60 * 60 * 1000);
+          let dateString = dataVindaDoBanco;
+          if (typeof dateString === "string" && !dateString.endsWith("Z")) {
+            dateString += "Z";
+          }
+
+          const parsedDate = new Date(dateString);
+          if (!isNaN(parsedDate.getTime())) {
+            dataPost = parsedDate;
           }
         }
 
         const incentives = post.incentives || [];
+
         const isLikedByMe = incentives.some(
           (inc: any) =>
-            inc.authorId === currentUserId || inc.author?.id === currentUserId
+            inc.type === "HEART" &&
+            (inc.authorId === currentUserId || inc.author?.id === currentUserId)
+        );
+
+        const isSavedByMe = incentives.some(
+          (inc: any) =>
+            inc.type === "SAVED" &&
+            (inc.authorId === currentUserId || inc.author?.id === currentUserId)
         );
 
         return {
@@ -68,8 +81,12 @@ export default function Feed() {
           mediaUrl: post.mediaUrl || undefined,
           mediaType: "image",
           timestamp: dataPost,
-          likesCount: incentives.length,
+
+          likesCount: incentives.filter((i: any) => i.type === "HEART").length,
+
           isLiked: isLikedByMe,
+          isSaved: isSavedByMe,
+
           commentsCount: post.comments ? post.comments.length : 0,
         };
       });
@@ -93,6 +110,18 @@ export default function Feed() {
       loadPosts();
     } catch (error) {
       console.error("Erro ao curtir:", error);
+    }
+  }
+
+  async function handleSave(postId: string) {
+    try {
+      await api.post("/incentives", {
+        activityId: postId,
+        type: "SAVED",
+      });
+      loadPosts();
+    } catch (error) {
+      console.error("Erro ao salvar:", error);
     }
   }
 
@@ -133,6 +162,7 @@ export default function Feed() {
                 {...post}
                 currentUser={currentUser}
                 onLike={handleLike}
+                onSave={handleSave}
                 initialIsFollowing={
                   post.author.id && followingIds.includes(post.author.id)
                 }

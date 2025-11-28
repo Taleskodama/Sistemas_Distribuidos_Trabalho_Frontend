@@ -1,5 +1,5 @@
 import { Bookmark } from "lucide-react";
-import PostCard from "@/components/PostCard";
+import PostCard from "../components/PostCard";
 import avatar1 from "@assets/generated_images/Female_user_avatar_94d67f98.png";
 import avatar2 from "@assets/generated_images/Male_user_avatar_e6e3dcfc.png";
 
@@ -8,7 +8,8 @@ export default function Saved() {
     {
       id: "saved1",
       author: { name: "Ana Silva", avatar: avatar1 },
-      content: "Tutorial completo de React Hooks que salvei para revisar depois. Muito útil!",
+      content:
+        "Tutorial completo de React Hooks que salvei para revisar depois. Muito útil!",
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24),
       likesCount: 156,
       commentsCount: 23,
@@ -17,7 +18,8 @@ export default function Saved() {
     {
       id: "saved2",
       author: { name: "Carlos Mendes", avatar: avatar2 },
-      content: "Dicas de performance para Node.js que não quero esquecer. Thread completa 🧵",
+      content:
+        "Dicas de performance para Node.js que não quero esquecer. Thread completa 🧵",
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 48),
       likesCount: 234,
       commentsCount: 45,

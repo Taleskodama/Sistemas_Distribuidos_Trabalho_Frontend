@@ -21,7 +21,6 @@ export default function Search() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // --- NOVO ESTADO: Lista de IDs de quem eu já sigo ---
   const [followingIds, setFollowingIds] = useState<string[]>([]);
 
   const currentUserId = localStorage.getItem("user_id");
@@ -32,7 +31,6 @@ export default function Search() {
 
   async function loadData() {
     try {
-      // 1. Buscar Posts
       const postsRes = await api.get("/activities");
       const formattedPosts = postsRes.data.map((post: any) => ({
         ...post,
@@ -45,7 +43,6 @@ export default function Search() {
       }));
       setPosts(formattedPosts);
 
-      // 2. Buscar Usuários
       try {
         const usersRes = await api.get("/users");
         setUsers(usersRes.data);
@@ -53,13 +50,11 @@ export default function Search() {
         console.warn("Rota de listar usuários indisponível.");
       }
 
-      // 3. BUSCAR QUEM EU SIGO (Para pintar os botões corretamente)
       if (currentUserId) {
         try {
           const followingRes = await api.get(
             `/connections/following/${currentUserId}`
           );
-          // O backend retorna as conexões, pegamos os IDs dos usuários seguidos (user2)
           const ids = followingRes.data.map((conn: any) => conn.user2.id);
           setFollowingIds(ids);
         } catch (e) {
@@ -73,7 +68,6 @@ export default function Search() {
     }
   }
 
-  // Lógica de Filtro
   const filteredUsers = users.filter(
     (user) =>
       user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -86,12 +80,10 @@ export default function Search() {
       post.title?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // --- FUNÇÃO DE SEGUIR ATUALIZADA ---
   const handleFollow = async (userId: string) => {
     try {
       await api.post("/connections", { user2: userId });
 
-      // Atualiza visualmente na hora (adiciona o ID na lista)
       setFollowingIds((prev) => [...prev, userId]);
     } catch (error) {
       console.error(error);
@@ -99,9 +91,7 @@ export default function Search() {
     }
   };
 
-  // Componente auxiliar para renderizar o botão de seguir
   const FollowButton = ({ userId }: { userId: string }) => {
-    // Se for eu mesmo, não mostra botão
     if (userId === currentUserId) return null;
 
     const isFollowing = followingIds.includes(userId);
@@ -157,7 +147,6 @@ export default function Search() {
             </TabsList>
 
             <TabsContent value="all" className="space-y-6 mt-6">
-              {/* USUÁRIOS */}
               {filteredUsers.length > 0 && (
                 <div className="space-y-3">
                   <h3 className="font-semibold text-foreground">Usuários</h3>
@@ -175,7 +164,6 @@ export default function Search() {
                             </div>
                           </div>
                         </div>
-                        {/* Botão inteligente */}
                         <FollowButton userId={user.id} />
                       </div>
                     </Card>
@@ -183,7 +171,6 @@ export default function Search() {
                 </div>
               )}
 
-              {/* POSTS */}
               {filteredPosts.length > 0 && (
                 <div className="space-y-3">
                   <h3 className="font-semibold text-foreground">Posts</h3>

@@ -4,18 +4,17 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
-import { Link, useLocation } from "wouter"; // ADICIONADO useLocation
+import { Link, useLocation } from "wouter";
 import { SiGoogle } from "react-icons/si";
-import api from "../services/api"; // IMPORTANTE: Importar a API
+import api from "../services/api";
 
 export default function Signup() {
-  const [, setLocation] = useLocation(); // Hook de navegação
+  const [, setLocation] = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Estado de erro
   const [error, setError] = useState("");
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -28,8 +27,6 @@ export default function Signup() {
     }
 
     try {
-      // Chama a rota de registro do Backend
-      // O backend espera: name, email, password
       await api.post("/auth/register", {
         name,
         email,
@@ -38,7 +35,6 @@ export default function Signup() {
 
       alert("Conta criada com sucesso! Faça login.");
 
-      // Redireciona para o login
       setLocation("/login");
     } catch (err) {
       console.error(err);
@@ -144,7 +140,6 @@ export default function Signup() {
               />
             </div>
 
-            {/* EXIBIR ERRO SE HOUVER */}
             {error && (
               <p className="text-red-500 text-sm text-center font-medium">
                 {error}

@@ -13,15 +13,13 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Estado para mostrar erro na tela
   const [error, setError] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(""); // Limpa erros anteriores
+    setError("");
 
     try {
-      // 1. Chama o backend
       const response = await api.post("/auth/login", {
         email,
         password,
@@ -29,15 +27,12 @@ export default function Login() {
 
       const { token, user } = response.data;
 
-      // 2. Salvamos tudo
       localStorage.setItem("token", token);
       localStorage.setItem("user_id", user.id);
       localStorage.setItem("user_name", user.name);
 
-      // 3. Configura o axios para as próximas requisições já irem autenticadas
       api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
-      // 4. Redireciona para o Feed
       setLocation("/feed");
     } catch (err) {
       console.error(err);
@@ -127,7 +122,6 @@ export default function Login() {
               />
             </div>
 
-            {/* EXIBIR ERRO SE HOUVER */}
             {error && (
               <p className="text-red-500 text-sm text-center font-medium">
                 {error}

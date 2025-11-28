@@ -34,11 +34,9 @@ export default function Profile() {
       const userName = localStorage.getItem("user_name");
 
       if (userId) {
-        // 1. Pega dados do Usuário
         const userRes = await api.get(`/users/${userId}`);
         setUser(userRes.data);
 
-        // 2. Pega TODOS os posts e filtra os meus
         const postsRes = await api.get("/activities");
         const myPostsFiltered = postsRes.data.filter(
           (p: any) => p.authorId === userId || p.author?.id === userId
@@ -48,9 +46,13 @@ export default function Profile() {
           let dataPost = new Date();
           const dataVindaDoBanco = post.creationDate || post.created_at;
           if (dataVindaDoBanco) {
-            const dbDate = new Date(dataVindaDoBanco);
-            if (!isNaN(dbDate.getTime())) {
-              dataPost = new Date(dbDate.getTime() - 3 * 60 * 60 * 1000);
+            let dateString = dataVindaDoBanco;
+            if (typeof dateString === "string" && !dateString.endsWith("Z")) {
+              dateString += "Z";
+            }
+            const parsedDate = new Date(dateString);
+            if (!isNaN(parsedDate.getTime())) {
+              dataPost = parsedDate;
             }
           }
           return {
@@ -64,16 +66,13 @@ export default function Profile() {
           };
         });
 
-        // Ordena do mais novo para o mais antigo
         setMyPosts(
           formattedPosts.sort((a: any, b: any) => b.timestamp - a.timestamp)
         );
 
-        // 3. Pega Seguidores
         const followersRes = await api.get(`/connections/followers/${userId}`);
         setFollowers(followersRes.data);
 
-        // 4. Pega Seguindo
         const followingRes = await api.get(`/connections/following/${userId}`);
         setFollowing(followingRes.data);
       } else {
@@ -168,7 +167,6 @@ export default function Profile() {
             <TabsTrigger value="following">Seguindo</TabsTrigger>
           </TabsList>
 
-          {/* ABA DE POSTS */}
           <TabsContent value="posts" className="space-y-6 mt-6">
             {myPosts.length === 0 ? (
               <p className="text-muted-foreground text-center">
@@ -180,16 +178,13 @@ export default function Profile() {
                   key={post.id}
                   {...post}
                   currentUser={{ name: userData.name, avatar: avatar1 }}
-                  // --- ADICIONADO: Para atualizar ao deletar ---
                   onDelete={loadFullProfile}
-                  // Opcional: Para atualizar ao curtir
                   onLike={() => {}}
                 />
               ))
             )}
           </TabsContent>
 
-          {/* ABA DE SEGUIDORES */}
           <TabsContent value="followers" className="space-y-4 mt-6">
             {followers.length === 0 ? (
               <p className="text-muted-foreground text-center">
@@ -208,7 +203,6 @@ export default function Profile() {
             )}
           </TabsContent>
 
-          {/* ABA DE SEGUINDO */}
           <TabsContent value="following" className="space-y-4 mt-6">
             {following.length === 0 ? (
               <p className="text-muted-foreground text-center">

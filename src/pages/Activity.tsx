@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import NotificationItem from "@/components/NotificationItem";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/ui/tabs";
+import NotificationItem from "../components/NotificationItem";
 import avatar1 from "@assets/generated_images/Male_user_avatar_e6e3dcfc.png";
 import avatar2 from "@assets/generated_images/User_avatar_with_glasses_65176678.png";
 import avatar3 from "@assets/generated_images/Creative_user_avatar_3958f56e.png";
@@ -79,7 +84,10 @@ export default function Activity() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="w-full grid grid-cols-4" data-testid="tabs-notifications">
+          <TabsList
+            className="w-full grid grid-cols-4"
+            data-testid="tabs-notifications"
+          >
             <TabsTrigger value="all" data-testid="tab-all">
               Todas
             </TabsTrigger>

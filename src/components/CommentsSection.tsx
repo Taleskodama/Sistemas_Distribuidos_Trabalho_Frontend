@@ -95,14 +95,15 @@ export default function CommentsSection({
                     </span>
                     <span className="text-xs text-muted-foreground font-mono">
                       {(() => {
-                        const dbDate = new Date(
-                          comment.creationDate || Date.now()
-                        );
-                        const realDate = new Date(
-                          dbDate.getTime() - 3 * 60 * 60 * 1000
-                        );
+                        let dateString = comment.creationDate;
+                        if (dateString && !dateString.endsWith("Z")) {
+                          dateString += "Z";
+                        }
+                        const finalDate = dateString
+                          ? new Date(dateString)
+                          : new Date();
 
-                        return formatDistanceToNow(realDate, {
+                        return formatDistanceToNow(finalDate, {
                           addSuffix: true,
                           locale: ptBR,
                         });

@@ -1,10 +1,15 @@
 import { Hash, TrendingUp, Flame } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import PostCard from "@/components/PostCard";
-import avatar1 from "@assets/generated_images/Female_user_avatar_94d67f98.png";
-import avatar2 from "@assets/generated_images/Male_user_avatar_e6e3dcfc.png";
-import avatar3 from "@assets/generated_images/User_avatar_with_glasses_65176678.png";
+import { Card } from "../components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/ui/tabs";
+import PostCard from "../components/PostCard";
+import avatar1 from "../assets/generated_images/Female_user_avatar_94d67f98.png";
+import avatar2 from "../assets/generated_images/Male_user_avatar_e6e3dcfc.png";
+import avatar3 from "../assets/generated_images/User_avatar_with_glasses_65176678.png";
 
 export default function Trending() {
   const mockHashtags = [
@@ -20,7 +25,8 @@ export default function Trending() {
     {
       id: "t1",
       author: { name: "Ana Silva", avatar: avatar1 },
-      content: "Acabei de lançar meu novo projeto open source! 🚀 Contribuições são muito bem-vindas. #opensource #typescript",
+      content:
+        "Acabei de lançar meu novo projeto open source! 🚀 Contribuições são muito bem-vindas. #opensource #typescript",
       timestamp: new Date(Date.now() - 1000 * 60 * 30),
       likesCount: 234,
       commentsCount: 45,
@@ -28,7 +34,8 @@ export default function Trending() {
     {
       id: "t2",
       author: { name: "Carlos Mendes", avatar: avatar2 },
-      content: "Tutorial completo de React Hooks que eu gostaria de ter quando comecei. #react #webdev",
+      content:
+        "Tutorial completo de React Hooks que eu gostaria de ter quando comecei. #react #webdev",
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2),
       likesCount: 189,
       commentsCount: 34,
@@ -36,7 +43,8 @@ export default function Trending() {
     {
       id: "t3",
       author: { name: "Marina Costa", avatar: avatar3 },
-      content: "Dicas de performance para aplicações Node.js que podem melhorar muito sua aplicação. Thread 🧵 #nodejs #javascript",
+      content:
+        "Dicas de performance para aplicações Node.js que podem melhorar muito sua aplicação. Thread 🧵 #nodejs #javascript",
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4),
       likesCount: 156,
       commentsCount: 28,
@@ -44,9 +52,27 @@ export default function Trending() {
   ];
 
   const mockTopCreators = [
-    { name: "Ana Silva", username: "@anasilva", avatar: avatar1, posts: 45, engagement: "12.3k" },
-    { name: "Carlos Mendes", username: "@carlosm", avatar: avatar2, posts: 38, engagement: "9.8k" },
-    { name: "Marina Costa", username: "@marinac", avatar: avatar3, posts: 32, engagement: "8.5k" },
+    {
+      name: "Ana Silva",
+      username: "@anasilva",
+      avatar: avatar1,
+      posts: 45,
+      engagement: "12.3k",
+    },
+    {
+      name: "Carlos Mendes",
+      username: "@carlosm",
+      avatar: avatar2,
+      posts: 38,
+      engagement: "9.8k",
+    },
+    {
+      name: "Marina Costa",
+      username: "@marinac",
+      avatar: avatar3,
+      posts: 32,
+      engagement: "8.5k",
+    },
   ];
 
   return (
@@ -139,11 +165,17 @@ export default function Trending() {
                       className="h-12 w-12 rounded-full"
                     />
                     <div className="flex-1">
-                      <div className="font-semibold text-foreground">{creator.name}</div>
-                      <div className="text-sm text-muted-foreground">{creator.username}</div>
+                      <div className="font-semibold text-foreground">
+                        {creator.name}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {creator.username}
+                      </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-semibold text-foreground">{creator.posts} posts</div>
+                      <div className="font-semibold text-foreground">
+                        {creator.posts} posts
+                      </div>
                       <div className="text-sm text-muted-foreground">
                         {creator.engagement} engajamento
                       </div>
